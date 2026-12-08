@@ -1,0 +1,42 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    name: ${{ matrix.project }} (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+        project:
+          - hdm-001-human-in-the-loop-rebar-qa
+          - hdm-002-annotation-quality-control-dashboard
+          - hdm-003-llm-response-evaluation-scoring-engine
+          - hdm-004-automated-bbs-validator
+          - hdm-005-human-data-operations-kpi-dashboard
+          - hdm-006-multi-annotator-agreement-analyzer
+    defaults:
+      run:
+        working-directory: projects/${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every registered project folder exists and has tests
+        run: |
+          python - <<'PY'
+          import csv, os
+          rows = list(csv.DictReader(open("project_registry.csv")))
+          missing = [r["folder"] for r in rows if not os.path.isdir(os.path.join(r["folder"], "tests"))]
+          assert not missing, f"registered projects without a tests folder: {missing}"
+          print(f"{len(rows)} registered projects, all with tests")
+          PY
