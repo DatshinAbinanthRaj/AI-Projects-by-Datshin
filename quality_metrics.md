@@ -1,5 +1,7 @@
 # Quality metrics
 
+These scores are the author's own self-assessment against the rubric below, used as a gate before publishing. They are not an external review or a benchmark result.
+
 Gate: 85/100 to publish.
 
 | # | Relevance /15 | Technical /20 | Functionality /20 | Career relevance /15 | Docs /10 | Testing /10 | Uniqueness /10 | Total |
